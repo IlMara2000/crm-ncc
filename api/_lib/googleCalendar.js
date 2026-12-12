@@ -10,7 +10,10 @@ function getGoogleConfig() {
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
   const redirectUri = process.env.GOOGLE_REDIRECT_URI
-  const stateSecret = process.env.GOOGLE_OAUTH_STATE_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  // Segreto dedicato: se cadesse sulla service role, ruotare quella chiave
+  // invaliderebbe gli state OAuth in corso e viceversa un segreto esposto
+  // aprirebbe la firma dei token Supabase.
+  const stateSecret = process.env.GOOGLE_OAUTH_STATE_SECRET
 
   if (!clientId) throw new HttpError(503, 'Variabile server mancante: GOOGLE_CLIENT_ID')
   if (!clientSecret) throw new HttpError(503, 'Variabile server mancante: GOOGLE_CLIENT_SECRET')
