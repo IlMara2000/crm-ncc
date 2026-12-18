@@ -52,7 +52,7 @@ export function sendError(res, error) {
   console.error(error)
   sendJson(res, 500, {
     ok: false,
-    message: 'Errore interno del backend NCC CRM',
+    message: 'Errore interno. Riprova tra poco.',
   })
 }
 

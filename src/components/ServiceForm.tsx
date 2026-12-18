@@ -47,8 +47,8 @@ export function ServiceForm({
       <section className="modal" role="dialog" aria-modal="true" aria-labelledby="service-form-title">
         <div className="modal-header">
           <div>
-            <p className="eyebrow">Inserimento rapido</p>
-            <h2 id="service-form-title">Nuovo servizio NCC</h2>
+            <p className="eyebrow">Prenotazione</p>
+            <h2 id="service-form-title">Nuovo servizio</h2>
           </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Chiudi">
             <X size={18} />

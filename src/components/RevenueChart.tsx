@@ -106,14 +106,13 @@ export function RevenueChart({
         <div>
           <span>Giorno migliore</span>
           <strong>{formatMoney(best.revenue)}</strong>
-          <small>{best.rides > 0 ? `${best.rides} servizi` : 'nessun servizio'}</small>
+          <small>{best.rides > 0 ? `${best.rides} servizi` : 'Nessun servizio'}</small>
         </div>
       </div>
 
       {total === 0 ? (
         <p className="chart-empty">
-          Nessun servizio con incasso negli ultimi {days} giorni: il grafico si popola appena
-          registri una corsa.
+          Nessun incasso negli ultimi {days} giorni. Il grafico appare alla prima corsa registrata.
         </p>
       ) : (
         <div className="chart-wrap" role="img" aria-label={`Incassi degli ultimi ${days} giorni`}>

@@ -192,7 +192,7 @@ export async function getValidGoogleAccessToken(supabase, userId) {
     .maybeSingle()
 
   if (error) throw new HttpError(500, 'Non riesco a leggere il collegamento Google', error)
-  if (!data) throw new HttpError(409, 'Google Calendar non e ancora collegato')
+  if (!data) throw new HttpError(409, 'Google Calendar non è ancora collegato')
 
   const expiresAt = new Date(data.expires_at).getTime()
   if (expiresAt > Date.now() + 60_000) return data.access_token
@@ -233,7 +233,7 @@ export async function insertCalendarEvent(accessToken, event, calendarId = 'prim
   const payload = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new HttpError(response.status, 'Google Calendar non ha creato l evento', payload)
+    throw new HttpError(response.status, "Google Calendar non ha creato l'evento", payload)
   }
 
   return payload

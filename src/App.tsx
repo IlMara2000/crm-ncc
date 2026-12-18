@@ -85,7 +85,6 @@ import {
   type SupabaseSession,
 } from './lib/supabase'
 import {
-  integrationStatusLabel,
   invoiceStatusLabel,
   quoteStatusLabel,
   serviceStatusLabel,
@@ -172,19 +171,19 @@ const themeOptions: Array<{
   {
     value: 'light',
     label: 'Chiaro',
-    detail: 'Sfondo luminoso e contrasto morbido per il lavoro diurno.',
+    detail: 'Sfondo chiaro, ideale di giorno.',
     icon: Sun,
   },
   {
     value: 'dark',
     label: 'Scuro',
-    detail: 'Superfici scure e testo chiaro per ridurre la fatica visiva.',
+    detail: 'Sfondo scuro, più riposante la sera.',
     icon: Moon,
   },
   {
     value: 'system',
-    label: 'Predefinito dispositivo',
-    detail: 'Segue automaticamente il tema impostato su browser o sistema.',
+    label: 'Sistema',
+    detail: "Segue l'impostazione del dispositivo.",
     icon: Monitor,
   },
 ]
@@ -438,7 +437,7 @@ function App() {
       }
     })
     setServiceFormOpen(false)
-    setToast('Servizio creato e pronto per calendario/fatturazione.')
+    setToast("Servizio aggiunto all'agenda.")
   }
 
   function updateServiceStatus(serviceId: string, status: ServiceStatus) {
@@ -478,7 +477,7 @@ function App() {
       customers: [customer, ...current.customers],
       updatedAt: new Date().toISOString(),
     }))
-    setToast('Cliente creato in rubrica locale.')
+    setToast('Cliente aggiunto in rubrica.')
     return id
   }
 
@@ -511,7 +510,7 @@ function App() {
         updatedAt: new Date().toISOString(),
       }
     })
-    setToast('Preventivo creato. Puoi stamparlo o convertirlo in servizio.')
+    setToast('Preventivo creato. Stampalo o trasformalo in servizio.')
   }
 
   function updateQuoteStatus(quoteId: string, status: QuoteStatus) {
@@ -526,7 +525,7 @@ function App() {
 
   function convertQuoteToService(quote: Quote) {
     if (quote.convertedServiceId) {
-      setToast('Questo preventivo e gia collegato a un servizio.')
+      setToast('Questo preventivo è già collegato a un servizio.')
       return
     }
 
@@ -566,7 +565,7 @@ function App() {
         updatedAt: new Date().toISOString(),
       }
     })
-    setToast('Preventivo accettato e trasformato in servizio.')
+    setToast('Preventivo accettato e aggiunto ai servizi.')
   }
 
   function updateVehicleStatus(vehicleId: string, status: Vehicle['status']) {
@@ -597,7 +596,7 @@ function App() {
       vehicles: [vehicle, ...current.vehicles],
       updatedAt: new Date().toISOString(),
     }))
-    setToast('Mezzo aggiunto al parco NCC.')
+    setToast('Mezzo aggiunto al parco.')
   }
 
   function addExpense(draft: ExpenseDraft) {
@@ -621,7 +620,7 @@ function App() {
 
   function createInvoiceFromService(service: Service) {
     if (service.invoiceStatus !== 'to-issue') {
-      setToast('La fattura risulta gia gestita per questo servizio.')
+      setToast('Questo servizio ha già una fattura.')
       return
     }
 
@@ -652,7 +651,7 @@ function App() {
         updatedAt: new Date().toISOString(),
       }
     })
-    setToast('Fattura generata. Puoi stamparla, copiarne la richiesta pagamento o inviarla al provider.')
+    setToast('Fattura generata. Stampala, copia la richiesta di pagamento o inviala al provider.')
   }
 
   function markInvoicePaid(invoiceId: string) {
@@ -683,7 +682,7 @@ function App() {
   function clearWorkspaceData() {
     setWorkspace(resetWorkspaceState())
     setClearConfirmOpen(false)
-    setToast('Archivio svuotato e pronto per dati reali.')
+    setToast('Archivio svuotato.')
   }
 
   function updateSettings(settings: OperatorSettings) {
@@ -702,7 +701,7 @@ function App() {
       },
       updatedAt,
     }))
-    setToast('Dati operatore aggiornati.')
+    setToast('Dati operatore salvati.')
   }
 
   function exportAllIcs() {
@@ -712,7 +711,7 @@ function App() {
       workspace.vehicles,
     )
     downloadIcs('ncc-crm-servizi.ics', content)
-    setToast('Calendario ICS esportato.')
+    setToast('Calendario esportato.')
   }
 
   function exportServiceIcs(service: Service) {
@@ -773,14 +772,14 @@ function App() {
     )
 
     if (!navigator.clipboard) {
-      setToast('Clipboard non disponibile in questo browser.')
+      setToast('Copia non disponibile in questo browser.')
       return
     }
 
     void navigator.clipboard
       .writeText(payload)
-      .then(() => setToast('Payload Google Calendar copiato.'))
-      .catch(() => setToast('Non riesco a copiare il payload.'))
+      .then(() => setToast('Dati evento copiati.'))
+      .catch(() => setToast('Copia non riuscita.'))
   }
 
   function sendInvoiceToProvider(invoice: Invoice) {
@@ -821,14 +820,14 @@ function App() {
           ),
           updatedAt: syncedAt,
         }))
-        setToast(`Fattura inviata al provider ${result.provider}.`)
+        setToast(`Fattura inviata a ${result.provider}.`)
       })
       .catch((error: Error) => setToast(error.message))
   }
 
   function copyPaymentRequest(invoice: Invoice) {
     if (!navigator.clipboard) {
-      setToast('Clipboard non disponibile in questo browser.')
+      setToast('Copia non disponibile in questo browser.')
       return
     }
 
@@ -837,7 +836,7 @@ function App() {
       invoice.serviceIds.includes(service.id),
     )
     const routes = invoiceServices
-      .map((service) => `${formatShortDate(service.start)} ${service.pickup} -> ${service.dropoff}`)
+      .map((service) => `${formatShortDate(service.start)} ${service.pickup} → ${service.dropoff}`)
       .join('\n')
     const message = [
       `${workspace.settings.businessName || 'NCC CRM'}`,
@@ -865,9 +864,9 @@ function App() {
           ),
           updatedAt: syncedAt,
         }))
-        setToast('Richiesta pagamento copiata.')
+        setToast('Richiesta di pagamento copiata.')
       })
-      .catch(() => setToast('Non riesco a copiare la richiesta pagamento.'))
+      .catch(() => setToast('Copia non riuscita.'))
   }
 
   function exportBackup() {
@@ -876,7 +875,7 @@ function App() {
       JSON.stringify(workspace, null, 2),
       'application/json',
     )
-    setToast('Backup JSON esportato.')
+    setToast('Backup esportato.')
   }
 
   function exportServicesCsv() {
@@ -912,7 +911,7 @@ function App() {
       rows.map((row) => row.map(csvCell).join(',')).join('\n'),
       'text/csv;charset=utf-8',
     )
-    setToast('Archivio servizi CSV esportato.')
+    setToast('Servizi esportati in CSV.')
   }
 
   function importBackup(file: File) {
@@ -921,7 +920,7 @@ function App() {
       .then((content) => {
         const parsed = JSON.parse(content) as Partial<WorkspaceState>
         setWorkspace(normalizeWorkspaceState(parsed))
-        setToast('Backup importato correttamente.')
+        setToast('Backup importato.')
       })
       .catch(() => setToast('Backup non valido o non leggibile.'))
   }
@@ -929,17 +928,17 @@ function App() {
   function requestCloudLogin(email: string) {
     const trimmedEmail = email.trim()
     if (!trimmedEmail) {
-      setToast('Inserisci una email per ricevere il link di accesso.')
+      setToast("Inserisci l'email per ricevere il link di accesso.")
       return
     }
 
     setCloudStatus('checking')
     void sendMagicLink(trimmedEmail)
-      .then(() => setToast('Link di accesso Supabase inviato via email.'))
+      .then(() => setToast('Link di accesso inviato. Controlla la posta.'))
       .then(() => setCloudStatus('signed-out'))
       .catch(() => {
         setCloudStatus('error')
-        setToast('Non riesco a inviare il link Supabase. Controlla Auth e URL progetto.')
+        setToast('Invio non riuscito. Controlla la configurazione del cloud.')
       })
   }
 
@@ -953,7 +952,7 @@ function App() {
       })
       .catch(() => {
         setCloudStatus('error')
-        setToast('Non riesco a scollegare Supabase.')
+        setToast('Scollegamento non riuscito.')
       })
   }
 
@@ -973,7 +972,7 @@ function App() {
         <section>
           <h2>Servizio</h2>
           <p><strong>${escapeHtml(quote.title)}</strong></p>
-          <p>${escapeHtml(quote.pickup)} -> ${escapeHtml(quote.dropoff)}</p>
+          <p>${escapeHtml(quote.pickup)} → ${escapeHtml(quote.dropoff)}</p>
           <p>${formatShortDate(quote.serviceDate)} alle ${formatTime(quote.serviceDate)} - ${quote.passengers} passeggeri - ${escapeHtml(vehicle?.name ?? 'Mezzo da assegnare')}</p>
         </section>
         <table>
@@ -1156,7 +1155,7 @@ function App() {
             <div className="brand-mark">N</div>
             <div>
               <strong>NCC CRM</strong>
-              <span>Gestionale operativo</span>
+              <span>Noleggio con conducente</span>
             </div>
           </div>
 
@@ -1230,12 +1229,12 @@ function App() {
       <main className="main-surface">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Oggi operativo</p>
+            <p className="eyebrow">Oggi</p>
             <h1>{formatDateLine(now)}</h1>
           </div>
           <div className="topbar-actions">
             <button className="ghost-button" type="button" onClick={requestClearWorkspace}>
-              Svuota dati
+              Svuota archivio
             </button>
             <button
               className="primary-button"
@@ -1322,8 +1321,8 @@ function ClearWorkspaceDialog({
       >
         <div className="modal-header">
           <div>
-            <p className="eyebrow">Conferma richiesta</p>
-            <h2 id="clear-workspace-title">Svuotare archivio locale?</h2>
+            <p className="eyebrow">Attenzione</p>
+            <h2 id="clear-workspace-title">Svuotare l'archivio?</h2>
           </div>
           <button className="icon-button" type="button" onClick={onCancel} aria-label="Chiudi">
             <X size={18} />
@@ -1332,8 +1331,8 @@ function ClearWorkspaceDialog({
 
         <div className="confirm-body">
           <p>
-            Questa azione rimuove clienti, servizi, mezzi, preventivi e fatture salvati in questo
-            browser. Prima di procedere esporta un backup se devi conservare i dati.
+            Clienti, servizi, mezzi, preventivi, fatture e spese salvati in questo browser
+            verranno eliminati. Esporta prima un backup se devi conservarli.
           </p>
           <div className="modal-actions">
             <button className="ghost-button" type="button" onClick={onCancel}>
@@ -1471,7 +1470,7 @@ function DashboardView({
           <PanelHeader
             icon={CalendarDays}
             title="Agenda di oggi"
-            actionLabel="Esporta ICS"
+            actionLabel="Esporta agenda"
             onAction={onExportAll}
           />
           <DayTimeline services={todayServices} state={state} />
@@ -1495,12 +1494,12 @@ function DashboardView({
           index={1}
           tone="amber"
           icon={CircleDollarSign}
-          label="Valore prossimi 7 giorni"
+          label="Valore 7 giorni"
           value={formatMoney(weekRevenue)}
           countTo={weekRevenue}
           formatValue={formatMoney}
           trend={percentChange(weekRevenue, previousWeekRevenue)}
-          detail="lordo stimato"
+          detail="lordo previsto"
         />
         <StatsCard
           index={2}
@@ -1529,9 +1528,10 @@ function DashboardView({
       </Suspense>
 
       <section className="panel">
-        <PanelHeader icon={Route} title="Servizi in evidenza" />
+                  <PanelHeader icon={Route} title="Servizi in evidenza" />
         <ServicesTable
           compact
+          emptyMessage="Nessun servizio in programma."
           services={services.slice(0, 5)}
           state={state}
           onCreateInvoice={onCreateInvoice}
@@ -1567,7 +1567,7 @@ function AgendaView({
       <div className="section-toolbar">
         <div>
           <h2>Agenda servizi</h2>
-          <p>Vista giorno con blocchi sincronizzabili su calendario.</p>
+          <p>Gli impegni del giorno, ora per ora.</p>
         </div>
         <input
           className="date-control"
@@ -1586,6 +1586,7 @@ function AgendaView({
         <section className="panel">
           <PanelHeader icon={Route} title="Servizi del giorno" />
           <ServicesTable
+            emptyMessage="Nessun servizio in questa giornata."
             services={dayServices}
             state={state}
             onCreateInvoice={onCreateInvoice}
@@ -1629,7 +1630,7 @@ function ServicesView({
       <div className="section-toolbar">
         <div>
           <h2>Servizi e prenotazioni</h2>
-          <p>Da qui una corsa puo diventare evento calendario e poi fattura.</p>
+          <p>Ogni corsa può diventare un evento in calendario e poi una fattura.</p>
         </div>
         <div className="toolbar-controls">
           <label className="search-control">
@@ -1637,7 +1638,7 @@ function ServicesView({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cerca cliente, luogo, codice"
+              placeholder="Cerca cliente, tratta o codice"
             />
           </label>
           <select
@@ -1656,6 +1657,11 @@ function ServicesView({
 
       <section className="panel">
         <ServicesTable
+          emptyMessage={
+            query.trim() || statusFilter !== 'all'
+              ? 'Nessun servizio corrisponde ai filtri.'
+              : 'Nessun servizio ancora registrato.'
+          }
           services={filtered}
           state={state}
           onCreateInvoice={onCreateInvoice}
@@ -1706,12 +1712,12 @@ function QuotesView({
       <div className="section-toolbar">
         <div>
           <h2>Preventivi</h2>
-          <p>Offerte rapide, stampabili e trasformabili in servizi confermati.</p>
+          <p>Preventivi pronti da stampare e da trasformare in servizio.</p>
         </div>
       </div>
 
       <div className="stats-grid compact-stats">
-        <StatsCard icon={FileText} label="Preventivi" value={`${state.quotes.length}`} detail="archivio locale" />
+        <StatsCard icon={FileText} label="Preventivi" value={`${state.quotes.length}`} detail="in archivio" />
         <StatsCard icon={Send} label="Aperti" value={formatMoney(openTotal)} detail="bozze e inviati" />
         <StatsCard icon={CheckCircle2} label="Accettati" value={formatMoney(acceptedTotal)} detail="valore confermato" />
       </div>
@@ -1720,7 +1726,7 @@ function QuotesView({
         <section className="panel">
           <PanelHeader icon={Plus} title="Nuovo preventivo" />
           {!canCreateQuote ? (
-            <p className="empty-copy">Inserisci almeno un cliente e un mezzo prima di creare preventivi.</p>
+            <p className="empty-copy">Aggiungi un cliente e un mezzo per creare un preventivo.</p>
           ) : null}
           <form className="compact-form" onSubmit={submitQuote}>
             <label>
@@ -1750,7 +1756,7 @@ function QuotesView({
 
             <div className="form-row">
               <label>
-                Da
+                Partenza
                 <input
                   value={draft.pickup}
                   onChange={(event) => setDraft({ ...draft, pickup: event.target.value })}
@@ -1758,7 +1764,7 @@ function QuotesView({
                 />
               </label>
               <label>
-                A
+                Destinazione
                 <input
                   value={draft.dropoff}
                   onChange={(event) => setDraft({ ...draft, dropoff: event.target.value })}
@@ -1856,7 +1862,7 @@ function QuotesView({
           <PanelHeader icon={FileText} title="Archivio preventivi" />
           <div className="quote-list">
             {state.quotes.length === 0 ? (
-              <p className="empty-copy compact-empty">Nessun preventivo salvato. Crea il primo preventivo dal modulo.</p>
+              <p className="empty-copy compact-empty">Nessun preventivo salvato. Compila il modulo per crearne uno.</p>
             ) : null}
             {state.quotes.map((quote) => {
               const customer = getCustomer(state, quote.customerId)
@@ -1873,7 +1879,7 @@ function QuotesView({
                   <h3>{quote.title}</h3>
                   <p>
                     {quote.pickup}
-                    {' -> '}
+                    {' → '}
                     {quote.dropoff}
                   </p>
                   <div className="quote-meta">
@@ -1944,7 +1950,7 @@ function CustomersView({
       <div className="section-toolbar">
         <div>
           <h2>Clienti</h2>
-          <p>Anagrafica snella, storico corse e dati utili alla fatturazione.</p>
+          <p>Contatti, dati fiscali e storico delle corse.</p>
         </div>
       </div>
 
@@ -1952,6 +1958,9 @@ function CustomersView({
         <section className="panel customer-list-panel">
           <PanelHeader icon={UsersRound} title="Rubrica" />
           <div className="customer-list">
+            {state.customers.length === 0 ? (
+              <p className="empty-copy compact-empty">Nessun cliente in rubrica.</p>
+            ) : null}
             {state.customers.map((customer) => (
               <button
                 className={customer.id === selectedCustomerId ? 'customer-row active' : 'customer-row'}
@@ -2028,7 +2037,7 @@ function CustomersView({
               />
             </label>
             <label>
-              Pickup preferito
+              Partenza preferita
               <input
                 value={draft.preferredPickup}
                 onChange={(event) => setDraft({ ...draft, preferredPickup: event.target.value })}
@@ -2039,7 +2048,7 @@ function CustomersView({
               <input
                 value={draft.tags}
                 onChange={(event) => setDraft({ ...draft, tags: event.target.value })}
-                placeholder="Tag separati da virgola"
+                placeholder="Separati da virgola"
               />
             </label>
             <label>
@@ -2073,9 +2082,9 @@ function CustomersView({
               <div className="detail-grid">
                 <DetailItem label="Telefono" value={selectedCustomer.phone} />
                 <DetailItem label="Email" value={selectedCustomer.email} />
-                <DetailItem label="Partita IVA" value={selectedCustomer.vatNumber ?? 'Non presente'} />
-                <DetailItem label="Indirizzo" value={selectedCustomer.address ?? 'Non presente'} />
-                <DetailItem label="Pickup preferito" value={selectedCustomer.preferredPickup ?? 'Da chiedere'} />
+                <DetailItem label="Partita IVA" value={selectedCustomer.vatNumber ?? 'Non indicata'} />
+                <DetailItem label="Indirizzo" value={selectedCustomer.address ?? 'Non indicato'} />
+                <DetailItem label="Partenza preferita" value={selectedCustomer.preferredPickup ?? 'Da definire'} />
                 <DetailItem label="Note" value={selectedCustomer.notes} />
               </div>
 
@@ -2088,6 +2097,9 @@ function CustomersView({
               <section className="nested-section">
                 <h3>Ultimi servizi</h3>
                 <div className="mini-list">
+                  {customerServices.length === 0 ? (
+                    <p className="empty-copy compact-empty">Nessun servizio per questo cliente.</p>
+                  ) : null}
                   {customerServices.map((service) => (
                     <div className="mini-row" key={service.id}>
                       <span>{service.code}</span>
@@ -2162,12 +2174,12 @@ function VehiclesView({
       <div className="section-toolbar">
         <div>
           <h2>Mezzi e scadenze</h2>
-          <p>Parco auto, manutenzioni e costi collegabili ai servizi.</p>
+          <p>Parco auto, scadenze e costi di esercizio.</p>
         </div>
       </div>
 
       <div className="stats-grid compact-stats">
-        <StatsCard icon={Car} label="Disponibili" value={`${availableVehicles.length}/${state.vehicles.length}`} detail="mezzi pronti" />
+        <StatsCard icon={Car} label="Disponibili" value={`${availableVehicles.length}/${state.vehicles.length}`} detail="pronti all'uso" />
         <StatsCard icon={Fuel} label="Costi registrati" value={formatMoney(expensesTotal)} detail="spese operative" />
         <StatsCard
           icon={ShieldCheck}
@@ -2186,7 +2198,7 @@ function VehiclesView({
               <input
                 value={draft.name}
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                placeholder="Nome mezzo"
+                placeholder="Es. Mercedes Classe E"
                 required
               />
             </label>
@@ -2195,7 +2207,7 @@ function VehiclesView({
               <input
                 value={draft.plate}
                 onChange={(event) => setDraft({ ...draft, plate: event.target.value })}
-                placeholder="Targa"
+                placeholder="Es. AB123CD"
                 required
               />
             </label>
@@ -2365,7 +2377,7 @@ function VehiclesView({
         {state.vehicles.length === 0 ? (
           <section className="panel empty-state">
             <PanelHeader icon={Car} title="Parco mezzi" />
-            <p>Non ci sono mezzi inseriti. Aggiungi il primo mezzo per creare servizi.</p>
+            <p>Nessun mezzo inserito. Aggiungi il primo per poter creare servizi.</p>
           </section>
         ) : null}
         {state.vehicles.map((vehicle) => {
@@ -2408,7 +2420,7 @@ function VehiclesView({
                     <div className={days <= 30 ? 'deadline-row urgent' : 'deadline-row'} key={deadline.label}>
                       <span>{deadline.label}</span>
                       <strong>{formatShortDate(deadline.date)}</strong>
-                      <small>{days >= 0 ? `${days} giorni` : 'scaduta'}</small>
+                      <small>{days < 0 ? 'scaduta' : days === 1 ? '1 giorno' : `${days} giorni`}</small>
                     </div>
                   )
                 })}
@@ -2481,19 +2493,19 @@ function DataView({
       <div className="section-toolbar">
         <div>
           <h2>Dati e impostazioni</h2>
-          <p>Backup, esportazioni e controlli locali prima del backend online.</p>
+          <p>Backup, esportazioni e dati dell'attività.</p>
         </div>
       </div>
 
       <div className="stats-grid compact-stats">
-        <StatsCard icon={Database} label="Archivio locale" value={storedSize} detail="stimato nel browser" />
+        <StatsCard icon={Database} label="Archivio locale" value={storedSize} detail="dati in questo browser" />
         <StatsCard icon={Route} label="Servizi" value={`${state.services.length}`} detail="prenotazioni salvate" />
         <StatsCard icon={UsersRound} label="Clienti" value={`${state.customers.length}`} detail="rubrica locale" />
       </div>
 
       <div className="data-grid">
         <section className="panel cloud-panel">
-          <PanelHeader icon={Database} title="Cloud Supabase" />
+          <PanelHeader icon={Database} title="Sincronizzazione cloud" />
           <div className="cloud-status-row">
             <span>{cloudStatusLabel(cloudStatus)}</span>
             {isCloudConnected ? <strong>{cloudUserEmail}</strong> : null}
@@ -2524,25 +2536,26 @@ function DataView({
                 type="submit"
                 disabled={cloudStatus === 'disabled' || cloudStatus === 'checking'}
               >
-                Invia link accesso
+                Invia link di accesso
               </button>
             </form>
           )}
           <p>
-            Il salvataggio cloud usa Supabase Auth e una riga protetta da RLS per ogni utente.
+            Con il cloud attivo i dati si sincronizzano sul tuo account. Il link di accesso arriva
+            via email.
           </p>
         </section>
 
         <section className="panel">
-          <PanelHeader icon={FileDown} title="Export e backup" />
+          <PanelHeader icon={FileDown} title="Backup ed esportazioni" />
           <div className="data-actions">
             <button className="primary-button" type="button" onClick={onExportBackup}>
               <FileDown size={16} />
-              Backup JSON
+              Scarica backup
             </button>
             <button className="secondary-button" type="button" onClick={onExportServicesCsv}>
               <Download size={16} />
-              Servizi CSV
+              Esporta servizi
             </button>
             <label className="ghost-button import-button">
               <Upload size={16} />
@@ -2561,11 +2574,11 @@ function DataView({
         </section>
 
         <section className="panel">
-          <PanelHeader icon={Settings2} title="Intestazione operatore" />
+          <PanelHeader icon={Settings2} title="Dati dell'attività" />
           <form className="compact-form" onSubmit={submitSettings}>
             <div className="form-row">
               <label>
-                Nome attivita
+                Nome attività
                 <input
                   value={settingsDraft.businessName}
                   onChange={(event) =>
@@ -2616,7 +2629,7 @@ function DataView({
                 />
               </label>
               <label>
-                IVA default
+                IVA predefinita
                 <input
                   min={0}
                   step="0.1"
@@ -2652,8 +2665,8 @@ function DataView({
         <section className="panel danger-panel">
           <PanelHeader icon={Wrench} title="Archivio locale" />
           <p>
-            I dati sono salvati nel browser e sincronizzabili con Supabase quando il cloud e
-            configurato. Lo svuotamento torna a un archivio neutro senza dati precompilati.
+            I dati restano in questo browser e, se il cloud è attivo, si sincronizzano con il tuo
+            account. Svuotando l'archivio riparti da zero.
           </p>
           <button className="ghost-button" type="button" onClick={onClearWorkspace}>
             Svuota archivio
@@ -2679,7 +2692,7 @@ function SettingsView({
       <div className="section-toolbar">
         <div>
           <h2>Impostazioni</h2>
-          <p>Preferenze generali dell'interfaccia NCC CRM.</p>
+          <p>Aspetto e preferenze dell'app.</p>
         </div>
       </div>
 
@@ -2726,8 +2739,7 @@ function SettingsView({
             </div>
           </div>
           <p className="empty-copy">
-            La scelta resta memorizzata in questo browser e viene applicata a cruscotto, agenda,
-            modali, tabelle e navigazione mobile.
+            La scelta viene salvata in questo browser e si applica a tutta l'app.
           </p>
         </section>
       </div>
@@ -2760,20 +2772,20 @@ function InvoicesView({
       <div className="section-toolbar">
         <div>
           <h2>Fatturazione</h2>
-          <p>Controllo rapido tra corse da emettere, inviate e pagate.</p>
+          <p>Fatture da incassare, inviate e pagate.</p>
         </div>
       </div>
 
       <div className="stats-grid">
         <StatsCard icon={ReceiptText} label="Da incassare" value={formatMoney(openTotal)} detail="fatture aperte" />
         <StatsCard icon={CheckCircle2} label="Incassato" value={formatMoney(paidTotal)} detail="fatture pagate" />
-        <StatsCard icon={FileText} label="Documenti" value={`${state.invoices.length}`} detail="archivio locale" />
+        <StatsCard icon={FileText} label="Documenti" value={`${state.invoices.length}`} detail="in archivio" />
       </div>
 
       <section className="panel">
         <div className="invoice-list">
           {state.invoices.length === 0 ? (
-            <p className="empty-copy compact-empty">Nessuna fattura presente. Generala da un servizio confermato.</p>
+            <p className="empty-copy compact-empty">Nessuna fattura emessa. Generala dalla scheda Servizi.</p>
           ) : null}
           {state.invoices.map((invoice) => {
             const customer = getCustomer(state, invoice.customerId)
@@ -2809,8 +2821,8 @@ function InvoicesView({
                     onClick={() => onSendInvoice(invoice)}
                     title={
                       invoice.externalId
-                        ? 'Fattura gia inviata al provider'
-                        : 'Invia al provider fatturazione'
+                        ? 'Fattura già inviata al provider'
+                        : 'Invia al provider di fatturazione'
                     }
                   >
                     <Send size={16} />
@@ -2820,7 +2832,7 @@ function InvoicesView({
                     type="button"
                     disabled={invoice.status === 'paid'}
                     onClick={() => onCopyPaymentRequest(invoice)}
-                    title="Copia richiesta pagamento"
+                    title="Copia richiesta di pagamento"
                   >
                     <CircleDollarSign size={16} />
                   </button>
@@ -2870,7 +2882,7 @@ function IntegrationsView({
       <div className="section-toolbar">
         <div>
           <h2>Integrazioni</h2>
-          <p>Collegamenti operativi per calendario, pagamenti e fatturazione esterna.</p>
+          <p>Calendario, pagamenti e fatturazione elettronica.</p>
         </div>
       </div>
 
@@ -2893,22 +2905,20 @@ function IntegrationsView({
             </div>
             <h3>{integration.name}</h3>
             <p>{integration.description}</p>
-            <small>
-              Stato tecnico: {integrationStatusLabel(integration.status)}
-              {integration.lastSync ? `, ultimo sync ${formatShortDate(integration.lastSync)}` : ''}
-            </small>
+            {integration.lastSync ? (
+              <small>Ultima sincronizzazione: {formatShortDate(integration.lastSync)}</small>
+            ) : null}
           </section>
         ))}
       </div>
 
       <section className="panel integration-workbench">
-        <PanelHeader icon={Link2} title="Ponte calendario pronto" />
+        <PanelHeader icon={Link2} title="Collegamenti rapidi" />
         <div className="workbench-grid">
           <div>
             <h3>Google Calendar</h3>
             <p>
-              OAuth server-side pronto: collega l account Google e invia i servizi direttamente
-              sul calendario dell operatore.
+              Collega l'account Google per aggiungere i servizi direttamente al tuo calendario.
             </p>
             <div className="workbench-actions">
               <button className="primary-button" type="button" onClick={onConnectGoogleCalendar}>
@@ -2931,7 +2941,7 @@ function IntegrationsView({
                 onClick={() => nextService && onCopyGooglePayload(nextService)}
               >
                 <Copy size={16} />
-                Copia payload
+                Copia dati evento
               </button>
             </div>
           </div>
@@ -2939,8 +2949,8 @@ function IntegrationsView({
           <div>
             <h3>Apple Calendar / ICS</h3>
             <p>
-              Apple Calendar importa file e feed iCalendar. Qui puoi gia scaricare un calendario
-              completo dei servizi NCC CRM.
+              Scarica un file ICS con tutti i servizi e importalo in Apple Calendar o in un altro
+              calendario.
             </p>
             <button className="secondary-button" type="button" onClick={onExportAll}>
               <Download size={16} />
@@ -2951,8 +2961,8 @@ function IntegrationsView({
           <div>
             <h3>Fatturazione elettronica</h3>
             <p>
-              Endpoint backend pronto per inviare le fatture a Fatture in Cloud quando token e
-              company ID sono presenti su Vercel.
+              L'invio delle fatture a Fatture in Cloud si attiva quando il collegamento è
+              configurato.
             </p>
             <button className="secondary-button" type="button" onClick={onOpenInvoices}>
               <ReceiptText size={16} />
@@ -2963,8 +2973,8 @@ function IntegrationsView({
           <div>
             <h3>Pagamenti</h3>
             <p>
-              Ogni fattura aperta genera subito una richiesta pagamento copiabile per WhatsApp,
-              email o POS, con stato incasso aggiornabile.
+              Da ogni fattura aperta puoi copiare una richiesta di pagamento per email o WhatsApp
+              e segnare l'incasso.
             </p>
             <div className="workbench-actions">
               <button className="secondary-button" type="button" onClick={onOpenInvoices}>
@@ -2973,7 +2983,7 @@ function IntegrationsView({
               </button>
               <button className="ghost-button" type="button" onClick={onOpenData}>
                 <Settings2 size={16} />
-                Dati intestazione
+                Dati attività
               </button>
             </div>
           </div>
@@ -2994,7 +3004,7 @@ function NextServiceCard({
     return (
       <section className="panel next-service empty-state">
         <PanelHeader icon={Route} title="Prossimo servizio" />
-        <p>Nessun servizio programmato.</p>
+        <p>Nessun servizio in programma.</p>
       </section>
     )
   }
@@ -3014,13 +3024,13 @@ function NextServiceCard({
         <MapPin size={17} />
         <span>
           {service.pickup}
-          {' -> '}
+          {' → '}
           {service.dropoff}
         </span>
       </div>
       <div className="next-meta">
         <span>{customer?.name ?? 'Cliente non trovato'}</span>
-        <span>{vehicle?.name ?? 'Mezzo non assegnato'}</span>
+        <span>{vehicle?.name ?? 'Mezzo da assegnare'}</span>
         <span>{formatMoney(service.price)}</span>
       </div>
       <StatusBadge type="service" value={service.status} />
@@ -3038,8 +3048,11 @@ function SideOperationsPanel({ state }: { state: WorkspaceState }) {
   return (
     <aside className="side-panel">
       <section className="panel">
-        <PanelHeader icon={ReceiptText} title="Fatture" />
+        <PanelHeader icon={ReceiptText} title="Fatture aperte" />
         <div className="mini-list">
+          {dueInvoices.length === 0 ? (
+            <p className="empty-copy compact-empty">Nessuna fattura aperta.</p>
+          ) : null}
           {dueInvoices.map((invoice) => (
             <div className="mini-row" key={invoice.id}>
               <span>{invoice.number}</span>
@@ -3064,7 +3077,7 @@ function SideOperationsPanel({ state }: { state: WorkspaceState }) {
       </section>
 
       <section className="panel">
-        <PanelHeader icon={Link2} title="Sync" />
+        <PanelHeader icon={Link2} title="Calendario" />
         <div className="sync-list">
           {state.integrations.slice(0, 2).map((integration) => (
             <div className="sync-row" key={integration.id}>
@@ -3080,6 +3093,7 @@ function SideOperationsPanel({ state }: { state: WorkspaceState }) {
 
 function ServicesTable({
   compact,
+  emptyMessage = 'Nessun servizio da mostrare.',
   services,
   state,
   onCopyGooglePayload,
@@ -3090,10 +3104,11 @@ function ServicesTable({
 }: WorkspaceProps &
   ServiceActions & {
     compact?: boolean
+    emptyMessage?: string
     onCopyGooglePayload?: (service: Service) => void
   }) {
   if (services.length === 0) {
-    return <p className="empty-copy">Nessun servizio trovato per questi filtri.</p>
+    return <p className="empty-copy">{emptyMessage}</p>
   }
 
   return (
@@ -3154,7 +3169,7 @@ function ServicesTable({
                       className="table-action"
                       type="button"
                       onClick={() => onDownloadIcs(service)}
-                      title="Scarica evento ICS"
+                      title="Scarica evento calendario"
                     >
                       <Download size={15} />
                     </button>
@@ -3172,7 +3187,7 @@ function ServicesTable({
                         className="table-action"
                         type="button"
                         onClick={() => onCopyGooglePayload(service)}
-                        title="Copia payload Google Calendar"
+                        title="Copia dati evento Google"
                       >
                         <Copy size={15} />
                       </button>
@@ -3184,7 +3199,7 @@ function ServicesTable({
                       onClick={() => onSyncGoogle(service)}
                       title={
                         service.sync.googleEventId
-                          ? 'Evento Google gia creato'
+                          ? 'Evento Google già creato'
                           : 'Crea evento su Google Calendar'
                       }
                     >
@@ -3203,7 +3218,7 @@ function ServicesTable({
 
 function DayTimeline({ services, state }: WorkspaceProps) {
   if (services.length === 0) {
-    return <p className="empty-copy compact-empty">Nessun servizio in agenda.</p>
+    return <p className="empty-copy compact-empty">Nessun servizio in questa giornata.</p>
   }
 
   const hours = Array.from({ length: 17 }, (_, index) => index + 6)
@@ -3278,7 +3293,7 @@ function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="detail-item">
       <span>{label}</span>
-      <strong>{value || 'Non impostato'}</strong>
+      <strong>{value || 'Non indicato'}</strong>
     </div>
   )
 }
@@ -3453,12 +3468,12 @@ function formatBytes(bytes: number) {
 
 function cloudStatusLabel(status: CloudStatus) {
   const labels: Record<CloudStatus, string> = {
-    checking: 'Controllo accesso',
-    disabled: 'Supabase non configurato',
-    error: 'Errore sync',
+    checking: 'Verifica accesso',
+    disabled: 'Cloud non attivo',
+    error: 'Errore di sincronizzazione',
     'signed-out': 'Non collegato',
     synced: 'Sincronizzato',
-    syncing: 'Sincronizzazione',
+    syncing: 'Sincronizzazione in corso',
   }
   return labels[status]
 }
